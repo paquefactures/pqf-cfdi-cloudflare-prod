@@ -1,0 +1,41 @@
+# Plantilla para /etc/cloudflared/config.yml en el host. Sustituye UUID y dominio.
+# Un solo túnel gestionado localmente (cloudflared con systemd, no en Docker)
+# sirve cfdi.<dominio> y cfdi-saas.<dominio>.
+
+tunnel: REEMPLAZAR-UUID
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  # ---------------------------------------------------------------------------
+  # CFDI (producción)
+  # Origen: stack pqf-cfdi-edge, 127.0.0.1:8000.
+  # La administración (provisioning, CSD, diagnóstico) va por túnel SSH o
+  # malla privada al loopback. No hay hostname humano público.
+  # ---------------------------------------------------------------------------
+
+  # API M2M. El bootstrap y la escritura de CSD no se publican.
+  - hostname: cfdi.REEMPLAZAR-DOMINIO
+    path: ^/internal/
+    service: http_status:404
+  - hostname: cfdi.REEMPLAZAR-DOMINIO
+    path: ^/cfdi/emisor/csd$
+    service: http_status:404
+  - hostname: cfdi.REEMPLAZAR-DOMINIO
+    path: ^/cfdi/emisor$
+    service: http_status:404
+  - hostname: cfdi.REEMPLAZAR-DOMINIO
+    service: http://127.0.0.1:8000
+
+  # ---------------------------------------------------------------------------
+  # SaaS (control-plane)
+  # Origen: stack pqf-cfdi-saas-edge (saas-local-proxy), 127.0.0.1:18080.
+  # La administración interna no se publica; las rutas de CSD sí (riesgo
+  # aceptado para permitir la carga desde el portal y Odoo remoto).
+  # ---------------------------------------------------------------------------
+  - hostname: cfdi-saas.REEMPLAZAR-DOMINIO
+    path: ^/internal/
+    service: http_status:404
+  - hostname: cfdi-saas.REEMPLAZAR-DOMINIO
+    service: http://127.0.0.1:18080
+
+  - service: http_status:404

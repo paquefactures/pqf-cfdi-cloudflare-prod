@@ -1,0 +1,4 @@
+cloudflared/config.yml
+cloudflared/credentials.json
+*.pem
+.env

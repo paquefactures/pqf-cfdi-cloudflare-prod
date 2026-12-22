@@ -1,0 +1,19 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar scripts
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+      - name: Validar YAML del túnel
+        run: python -c "import yaml; yaml.safe_load(open('cloudflared/config.example.yml'))"
