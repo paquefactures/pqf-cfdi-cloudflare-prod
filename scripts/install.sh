@@ -30,11 +30,15 @@ install -d -m 0750 -o root -g cloudflared /etc/cloudflared
 install -m 0640 -o root -g cloudflared "$cfg_source" /etc/cloudflared/config.yml
 if [[ -n "$creds_source" ]]; then
   install -m 0640 -o root -g cloudflared "$creds_source" /etc/cloudflared/credentials.json
+else
+  chown root:cloudflared /etc/cloudflared/credentials.json
+  chmod 0640 /etc/cloudflared/credentials.json
 fi
 
 install -m 0644 -o root -g root systemd/cloudflared.service /etc/systemd/system/cloudflared.service
 systemctl daemon-reload
-systemctl enable --now cloudflared.service
+systemctl enable cloudflared.service
+systemctl restart cloudflared.service
 
 echo "==> cloudflared instalado y activo"
 systemctl --no-pager --lines=0 status cloudflared.service
